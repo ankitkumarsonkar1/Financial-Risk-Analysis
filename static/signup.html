@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Create account | RiskLens</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="authbody">
+<div id="msg" role="alert"></div>
+<main class="authside">
+<form class="authcard" id="form" data-mode="signup">
+<div class="logo"><span class="mark"></span>RiskLens</div>
+<h2>Create your account</h2>
+<p>Get started in a minute.</p>
+<label>Full name<input id="name" autocomplete="name" required maxlength="60"></label>
+<label>Email<input id="email" type="email" autocomplete="email" required></label>
+<label>Password<input id="password" type="password" autocomplete="new-password" required minlength="8"></label>
+<div class="meter"><i id="strength"></i></div><small id="hint">At least 8 characters</small>
+<label>Confirm password<input id="confirm" type="password" autocomplete="new-password" required minlength="8"></label>
+<label class="check"><input type="checkbox" id="eye"> Show password</label>
+<button class="wide" id="go">Create account</button>
+<p class="switch">Already have an account? <a href="/login">Log in</a></p>
+</form>
+</main>
+<script src="/static/common.js"></script>
+<script src="/static/auth.js"></script>
+</body>
+</html>

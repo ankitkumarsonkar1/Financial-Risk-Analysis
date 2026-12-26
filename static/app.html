@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RiskLens</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="appbody">
+<div id="msg" role="alert"></div>
+<nav><div class="logo"><span class="mark"></span>RiskLens</div>
+<div class="links"><a href="#dashboard" data-p="dashboard"><span class="dot" style="background:#257de0"></span>Dashboard</a><a href="#portfolio" data-p="portfolio"><span class="dot" style="background:#00b894"></span>Portfolio risk</a><a href="#simulator" data-p="simulator"><span class="dot" style="background:#6a4ce2"></span>Monte Carlo</a><a href="#compare" data-p="compare"><span class="dot" style="background:#f47230"></span>Asset compare</a><a href="#loan" data-p="loan"><span class="dot" style="background:#ee7fac"></span>Loan risk</a><a href="#emi" data-p="emi"><span class="dot" style="background:#f2a600"></span>EMI planner</a><a href="#backtest" data-p="backtest"><span class="dot" style="background:#00b894"></span>VaR backtest</a><a href="#optimizer" data-p="optimizer"><span class="dot" style="background:#6a4ce2"></span>Optimizer</a><a href="#model" data-p="model"><span class="dot" style="background:#f47230"></span>Model report</a><a href="#history" data-p="history"><span class="dot" style="background:#008a17"></span>History</a><a href="#guide" data-p="guide"><span class="dot" style="background:#ec4647"></span>Guide</a><a href="#profile" data-p="profile"><span class="dot" style="background:#257de0"></span>Profile</a></div>
+<div class="me"><span id="who"></span><button id="logout" class="alt">Logout</button></div></nav>
+<main>
+
+<section id="dashboard">
+<header><h1>Dashboard</h1><p>All your risk checks at a glance.</p></header>
+<div class="kpis" id="summary"></div>
+<div id="empty" class="card" hidden><h3>No data yet</h3><p>Run your first check and the graphs will appear here.</p><a class="btn" href="#portfolio">Analyze portfolio</a> <a class="btn alt" href="#loan">Check loan risk</a></div>
+<div class="grid" id="dgraphs">
+<div class="card "><h3>Checks by type</h3><div class="plot"><canvas id="dType" role="img" aria-label="Checks by type"></canvas></div></div>
+<div class="card "><h3>Activity by day</h3><div class="plot"><canvas id="dDay" role="img" aria-label="Activity by day"></canvas></div></div>
+<div class="card "><h3>Portfolio VaR trend (% of value)</h3><div class="plot"><canvas id="dVar" role="img" aria-label="Portfolio VaR trend (% of value)"></canvas></div></div>
+<div class="card "><h3>Loan default probability trend (%)</h3><div class="plot"><canvas id="dLoan" role="img" aria-label="Loan default probability trend (%)"></canvas></div></div>
+<div class="card "><h3>Simulation: chance of loss (%)</h3><div class="plot"><canvas id="dSim" role="img" aria-label="Simulation: chance of loss (%)"></canvas></div></div>
+<div class="card "><h3>Compare: mix volatility (%)</h3><div class="plot"><canvas id="dCmp" role="img" aria-label="Compare: mix volatility (%)"></canvas></div></div>
+</div></section>
+
+<section id="portfolio" hidden>
+<header><h1>Portfolio risk</h1><p>Demo prices are filled in. You can replace them with your own CSV.</p><div class="hbtns"><button type="button" class="alt edit">Edit inputs</button><button class="alt" id="print">Print report</button></div></header>
+<div class="card inputs"><div class="row">
+<label>Portfolio value (₹)<input id="value" type="number" value="1000000" min="1"></label>
+<label>Confidence<select id="conf"><option value="0.95">95%</option><option value="0.99">99%</option></select></label></div>
+<label>Price CSV (price in last column)<input type="file" accept=".csv" data-target="prices"></label>
+<label>Prices (comma separated)<textarea id="prices" rows="4"></textarea></label>
+<button id="run">Analyze risk</button></div>
+<div id="pres" hidden>
+<div class="kpis" id="out"></div>
+<div class="grid">
+<div class="card full"><h3>Price trend</h3><div class="plot"><canvas id="cPrice" role="img" aria-label="Price trend"></canvas></div></div>
+<div class="card "><h3>Daily returns distribution</h3><p>Red bars: days worse than VaR</p><div class="plot"><canvas id="cHist" role="img" aria-label="Daily returns distribution"></canvas></div></div>
+<div class="card "><h3>VaR methods compared (₹)</h3><div class="plot"><canvas id="cVar" role="img" aria-label="VaR methods compared (₹)"></canvas></div></div>
+<div class="card "><h3>Drawdown: fall from peak (%)</h3><div class="plot"><canvas id="cDd" role="img" aria-label="Drawdown: fall from peak (%)"></canvas></div></div>
+<div class="card "><h3>20-day rolling volatility (%)</h3><div class="plot"><canvas id="cVol" role="img" aria-label="20-day rolling volatility (%)"></canvas></div></div>
+<div class="card "><h3>Daily returns (%)</h3><div class="plot"><canvas id="cRet" role="img" aria-label="Daily returns (%)"></canvas></div></div>
+<div class="card "><h3>Return per 21 days (%)</h3><div class="plot"><canvas id="cMon" role="img" aria-label="Return per 21 days (%)"></canvas></div></div>
+<div class="card "><h3>Stress test: estimated loss (₹)</h3><div class="plot"><canvas id="cStress" role="img" aria-label="Stress test: estimated loss (₹)"></canvas></div></div>
+<div class="card "><h3>Days by risk level</h3><div class="plot"><canvas id="cDays" role="img" aria-label="Days by risk level"></canvas></div></div>
+</div></div></section>
+
+<section id="simulator" hidden>
+<header><h1>Monte Carlo simulator</h1><p>Thousands of possible paths from the average and volatility of past returns. This is not a forecast.</p><div class="hbtns"><button type="button" class="alt edit">Edit inputs</button></div></header>
+<div class="card inputs"><div class="row">
+<label>Today's value (₹)<input id="mvalue" type="number" value="1000000" min="1"></label>
+<label>Number of trading days<input id="mdays" type="number" value="120" min="5" max="252"></label>
+<label>Number of paths<input id="mpaths" type="number" value="1000" min="100" max="2000"></label></div>
+<label>Price CSV (price in last column)<input type="file" accept=".csv" data-target="mprices"></label>
+<label>Prices (comma separated)<textarea id="mprices" rows="4"></textarea></label>
+<button id="mrun">Run simulation</button></div>
+<div id="mres" hidden><div class="kpis" id="mout"></div><div class="grid">
+<div class="card full"><h3>Range of possible values</h3><p>Orange line: median. Inner band: middle 50% of paths. Outer band: 90% of paths.</p><div class="plot"><canvas id="cFan" role="img" aria-label="Range of possible values"></canvas></div></div>
+<div class="card full"><h3>25 sample paths</h3><div class="plot"><canvas id="cPaths" role="img" aria-label="25 sample paths"></canvas></div></div>
+<div class="card "><h3>Final value distribution</h3><div class="plot"><canvas id="cFinal" role="img" aria-label="Final value distribution"></canvas></div></div>
+<div class="card "><h3>Chance of gain or loss</h3><div class="plot"><canvas id="cChance" role="img" aria-label="Chance of gain or loss"></canvas></div></div>
+</div></div></section>
+
+<section id="compare" hidden>
+<header><h1>Asset compare</h1><p>Risk, return and correlation for 2 to 6 assets. Demo data is filled in.</p><div class="hbtns"><button type="button" class="alt edit">Edit inputs</button></div></header>
+<div class="card inputs"><div id="assets"></div>
+<button class="alt" id="add">+ Add asset</button> <button id="crun">Compare</button></div>
+<div id="cres" hidden><div class="grid">
+<div class="card full"><h3>Growth of ₹100</h3><div class="plot"><canvas id="cGrow" role="img" aria-label="Growth of ₹100"></canvas></div></div>
+<div class="card "><h3>Annual return (%)</h3><div class="plot"><canvas id="cRe" role="img" aria-label="Annual return (%)"></canvas></div></div>
+<div class="card "><h3>Volatility (%)</h3><div class="plot"><canvas id="cVo" role="img" aria-label="Volatility (%)"></canvas></div></div>
+<div class="card "><h3>Risk vs Return</h3><p>Top left is better: more return, less risk</p><div class="plot"><canvas id="cScat" role="img" aria-label="Risk vs Return"></canvas></div></div>
+<div class="card "><h3>Weight allocation</h3><div class="plot"><canvas id="cWt" role="img" aria-label="Weight allocation"></canvas></div></div>
+<div class="card "><h3>Max drawdown (%)</h3><div class="plot"><canvas id="cMdd" role="img" aria-label="Max drawdown (%)"></canvas></div></div>
+<div class="card "><h3>Sharpe ratio</h3><div class="plot"><canvas id="cSh" role="img" aria-label="Sharpe ratio"></canvas></div></div>
+<div class="card full"><h3>Correlation heatmap</h3><p>+1: move together, 0: no link, -1: move opposite</p><div class="scroll" id="heat"></div></div>
+<div class="card full"><h3>Table</h3><div class="scroll" id="ctable"></div></div>
+</div></div></section>
+
+<section id="loan" hidden>
+<header><h1>Loan default risk</h1><p>Trained on real LendingClub (US) loans. A study aid, not a lending decision.</p><div class="hbtns"><button type="button" class="alt edit">Edit inputs</button></div></header>
+<div class="card inputs"><div class="row">
+<label>Debt to income %<input class="c" type="number" value="22" min="0" max="100"></label>
+<label>Missed payments<input class="c" type="number" value="2" min="0" max="50"></label>
+<label>Credit used %<input class="c" type="number" value="65" min="0" max="150"></label>
+<label>Years employed<input class="c" type="number" value="3" min="0" max="60"></label>
+<label>Annual income<input class="c" type="number" value="600000" min="1"></label>
+<label>Loan amount<input class="c" type="number" value="200000" min="1"></label>
+<label>Loan term<select class="c"><option value="36">36 months</option><option value="60">60 months</option></select></label></div>
+<button id="score">Check default risk</button></div>
+<div id="lres" hidden><div class="grid">
+<div class="card"><h3>Default probability</h3><div class="plot"><canvas id="cGauge" role="img" aria-label="Default probability"></canvas></div><h2 id="level"></h2></div>
+<div class="card "><h3>Effect of each factor</h3><p>Red: raises risk. Green: lowers it.</p><div class="plot"><canvas id="cFac" role="img" aria-label="Effect of each factor"></canvas></div></div>
+</div><h2 class="sub">What if one factor changes</h2><div class="grid">
+<div class="card "><h3>Debt to income %</h3><div class="plot"><canvas id="w0" role="img" aria-label="Debt to income %"></canvas></div></div><div class="card "><h3>Missed payments</h3><div class="plot"><canvas id="w1" role="img" aria-label="Missed payments"></canvas></div></div><div class="card "><h3>Credit used %</h3><div class="plot"><canvas id="w2" role="img" aria-label="Credit used %"></canvas></div></div><div class="card "><h3>Years employed</h3><div class="plot"><canvas id="w3" role="img" aria-label="Years employed"></canvas></div></div>
+</div></div></section>
+
+<section id="emi" hidden>
+<header><h1>EMI planner</h1><p>Monthly instalment and interest for your loan.</p></header>
+<div class="card inputs"><div class="row">
+<label>Loan amount (₹)<input id="eamt" type="number" value="2000000" min="1000"></label>
+<label>Interest % (per year)<input id="erate" type="number" value="9" step="0.1" min="0" max="50"></label>
+<label>Years<input id="eyears" type="number" value="15" min="1" max="40"></label>
+<label>Monthly income (₹)<input id="einc" type="number" value="80000" min="0"></label></div></div>
+<div class="kpis" id="eout"></div><div class="grid">
+<div class="card "><h3>Principal vs interest</h3><div class="plot"><canvas id="eSplit" role="img" aria-label="Principal vs interest"></canvas></div></div>
+<div class="card "><h3>EMI share of income</h3><div class="plot"><canvas id="eInc" role="img" aria-label="EMI share of income"></canvas></div></div>
+<div class="card full"><h3>Loan balance (₹)</h3><div class="plot"><canvas id="eBal" role="img" aria-label="Loan balance (₹)"></canvas></div></div>
+<div class="card full"><h3>Payment each year (₹)</h3><div class="plot"><canvas id="eYear" role="img" aria-label="Payment each year (₹)"></canvas></div></div>
+<div class="card "><h3>EMI if the rate changes (₹)</h3><div class="plot"><canvas id="eRate" role="img" aria-label="EMI if the rate changes (₹)"></canvas></div></div>
+<div class="card "><h3>Total interest by tenure (₹)</h3><div class="plot"><canvas id="eTen" role="img" aria-label="Total interest by tenure (₹)"></canvas></div></div>
+</div></section>
+
+<section id="backtest" hidden>
+<header><h1>VaR backtest</h1><p>Tests each day whether the previous VaR estimate held. Uses only data known before that day.</p><div class="hbtns"><button type="button" class="alt edit">Edit inputs</button></div></header>
+<div class="card inputs"><div class="row"><label>Confidence<select id="bconf"><option value="0.95">95%</option><option value="0.99">99%</option></select></label>
+<label>Look-back window (days)<input id="bwin" type="number" value="250" min="50" max="500"></label></div>
+<label>Price CSV (price in last column)<input type="file" accept=".csv" data-target="bprices"></label>
+<label>Prices (comma separated)<textarea id="bprices" rows="4"></textarea></label>
+<button id="brun">Run backtest</button></div>
+<div id="bres" hidden><div class="kpis" id="bout"></div><div class="grid">
+<div class="card span3"><h3>Daily return against VaR (%)</h3><p>Red dots: days the loss was bigger than the Historical VaR</p><div class="plot"><canvas id="bLine" role="img" aria-label="Daily return against VaR"></canvas></div></div>
+<div class="card "><h3>Exceptions: actual vs expected</h3><div class="plot"><canvas id="bBar" role="img" aria-label="Exceptions by method"></canvas></div></div>
+<div class="card "><h3>Exceptions over time</h3><div class="plot"><canvas id="bCum" role="img" aria-label="Cumulative exceptions"></canvas></div></div>
+<div class="card "><h3>Test results</h3><p>Pass: both p-values are 0.05 or more</p><div class="scroll" id="btable"></div></div>
+</div></div></section>
+
+<section id="optimizer" hidden>
+<header><h1>Portfolio optimizer</h1><p>Finds weights for the assets on the Asset compare page, then tests them on later unseen days.</p><div class="hbtns"><button type="button" class="alt edit">Edit inputs</button></div></header>
+<div class="card inputs"><p>Set up your assets on <a href="#compare">Asset compare</a> (load real data there), then run.</p><button id="orun">Find best weights</button></div>
+<div id="ores" hidden><div class="kpis" id="oout"></div><div class="grid">
+<div class="card span2"><h3>Risk and return of thousands of mixes</h3><div class="plot"><canvas id="oCloud" role="img" aria-label="Portfolio cloud"></canvas></div></div>
+<div class="card "><h3>Suggested weights (%)</h3><div class="plot"><canvas id="oWt" role="img" aria-label="Weights"></canvas></div></div>
+<div class="card "><h3>Sharpe: training vs unseen days</h3><div class="plot"><canvas id="oTest" role="img" aria-label="Sharpe comparison"></canvas></div></div>
+<div class="card span2"><h3>Details</h3><p>Past performance does not guarantee future returns</p><div class="scroll" id="otable"></div></div>
+</div></div></section>
+
+<section id="model" hidden>
+<header><h1>Model report</h1><p id="msource">Loan default model, measured on loans it never saw.</p></header>
+<div class="kpis" id="modout"></div><div class="grid">
+<div class="card "><h3>Confusion matrix</h3><div class="scroll" id="mcm"></div></div>
+<div class="card "><h3>ROC curve</h3><div class="plot"><canvas id="mRoc" role="img" aria-label="ROC curve"></canvas></div></div>
+<div class="card "><h3>Calibration by risk group (%)</h3><div class="plot"><canvas id="mCal" role="img" aria-label="Calibration"></canvas></div></div>
+<div class="card "><h3>Effect of each feature (weight)</h3><div class="plot"><canvas id="mW" role="img" aria-label="Feature weights"></canvas></div></div>
+<div class="card "><h3>Choosing the threshold</h3><div class="plot"><canvas id="mThr" role="img" aria-label="Threshold trade-off"></canvas></div></div>
+<div class="card "><h3>All thresholds</h3><div class="scroll" id="mtable"></div></div>
+</div></section>
+
+<section id="history" hidden>
+<header><h1>History</h1><p>Your last 200 checks.</p></header>
+<div class="card"><div class="row tools"><label>Type<select id="filter"><option value="">All</option><option>Portfolio</option><option>Simulation</option><option>Compare</option><option>Loan</option></select></label>
+<button class="alt" id="csv">Download CSV</button><button class="danger" id="clear">Delete all</button></div>
+<div class="scroll" id="all"></div></div></section>
+
+<section id="guide" hidden>
+<header><h1>Guide</h1><p>Risk terms in simple language.</p></header>
+<div class="grid">
+<div class="card"><h3>Value at Risk (VaR)</h3><p>At the chosen confidence level, a one-day loss larger than this is unlikely. It is not a guarantee.</p></div>
+<div class="card"><h3>Expected Shortfall</h3><p>Average loss on the worst days.</p></div>
+<div class="card"><h3>Volatility</h3><p>How much the price moves up and down. Higher volatility means more uncertainty.</p></div>
+<div class="card"><h3>Sharpe and Sortino ratios</h3><p>Return compared with risk. Sortino counts only falls as risk.</p></div>
+<div class="card"><h3>Max drawdown</h3><p>The biggest fall from the highest price.</p></div>
+<div class="card"><h3>Correlation</h3><p>How closely two assets move together. Mixing assets with low correlation can reduce risk.</p></div>
+<div class="card"><h3>Monte Carlo</h3><p>Random paths are used to estimate the range of outcomes.</p></div>
+<div class="card"><h3>EMI</h3><p>An equal payment every month. Early payments are mostly interest, later ones mostly principal.</p></div>
+</div></section>
+
+<section id="profile" hidden>
+<header><h1>Profile</h1><p>Account settings.</p></header>
+<div class="grid">
+<form class="card" id="pform"><h3>Your details</h3><label>Email<input id="pemail" disabled></label><label>Name<input id="pname" required maxlength="60"></label><button>Save name</button></form>
+<form class="card" id="wform"><h3>Change password</h3><label>Current password<input id="old" type="password" autocomplete="current-password" required></label><label>New password<input id="new" type="password" autocomplete="new-password" required minlength="8"></label><button>Change password</button></form>
+</div></section>
+</main>
+<script src="/static/vendor/chart.umd.js"></script>
+<script src="/static/common.js"></script>
+<script src="/static/app.js"></script>
+<script src="/static/advanced.js"></script>
+</body>
+</html>
